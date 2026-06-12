@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Hvidvask-setup – konsulentapp</title>
+<style>
+  :root { --navy:#1F3B57; --ice:#CADCFC; --light:#F0F4FA; --red:#C0392B; --grey:#5A6A7A; --green:#2E7D32; --amber:#B26A00; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body { font-family:-apple-system,"Helvetica Neue",Arial,sans-serif; margin:0; background:#fff; color:var(--navy); }
+  header { background:var(--navy); color:#fff; padding:14px 20px; position:sticky; top:0; z-index:10; }
+  header h1 { font-size:17px; margin:0 0 10px; font-weight:700; }
+  .steps { display:flex; gap:6px; }
+  .step { flex:1; text-align:center; font-size:11px; padding:7px 2px; border-radius:8px; background:#2A4A6B; color:var(--ice); cursor:pointer; user-select:none; }
+  .step.active { background:#fff; color:var(--navy); font-weight:700; }
+  .step.done { background:#3D6285; color:#fff; }
+  main { max-width:980px; margin:0 auto; padding:18px 20px 120px; }
+  h2 { font-size:22px; margin:10px 0 4px; }
+  h3 { font-size:16px; margin:22px 0 6px; }
+  .hint { color:var(--grey); font-size:13px; margin:0 0 14px; }
+  .card { background:var(--light); border-radius:12px; padding:14px 16px; margin:10px 0; }
+  label { display:block; font-size:13px; font-weight:600; margin:10px 0 4px; }
+  input[type=text], input[type=number], input[type=date], textarea, select {
+    width:100%; font-size:15px; padding:10px; border:1px solid #C5D2E0; border-radius:8px; background:#fff; color:var(--navy); font-family:inherit; }
+  textarea { min-height:64px; resize:vertical; }
+  .row { display:flex; gap:12px; flex-wrap:wrap; }
+  .row > div { flex:1; min-width:200px; }
+  .factor { background:var(--light); border-radius:10px; padding:10px 12px; margin:8px 0; }
+  .factor .ftop { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  .factor .ftext { flex:1; min-width:220px; font-size:14px; font-weight:600; }
+  .factor select { width:auto; padding:8px 6px; font-size:14px; }
+  .badge { display:inline-block; min-width:74px; text-align:center; padding:7px 8px; border-radius:8px; font-size:13px; font-weight:700; background:#DDE5EE; color:var(--grey); }
+  .badge.lav { background:#C6EFCE; color:var(--green); }
+  .badge.mellem { background:#FFEB9C; color:var(--amber); }
+  .badge.hoj { background:#FFC7CE; color:var(--red); }
+  .factor textarea { margin-top:8px; min-height:44px; font-size:14px; }
+  .kat { margin:20px 0 2px; font-size:15px; font-weight:700; color:var(--red); }
+  .nav { position:fixed; bottom:0; left:0; right:0; background:#fff; border-top:1px solid #E1E8F0; padding:12px 20px; display:flex; gap:12px; justify-content:space-between; }
+  button { font-size:16px; padding:12px 22px; border-radius:10px; border:none; cursor:pointer; font-weight:600; font-family:inherit; }
+  .btn-p { background:var(--navy); color:#fff; }
+  .btn-s { background:var(--light); color:var(--navy); }
+  .btn-r { background:var(--red); color:#fff; }
+  .btn-g { background:var(--green); color:#fff; }
+  .small { font-size:13px; padding:9px 14px; }
+  .check { display:flex; align-items:flex-start; gap:10px; margin:8px 0; font-size:14px; }
+  .check input { width:22px; height:22px; margin-top:1px; }
+  .missing { background:#FBE9E7; border-radius:10px; padding:10px 14px; margin:8px 0; font-size:14px; color:var(--red); }
+  .ok { background:#E8F5E9; border-radius:10px; padding:10px 14px; margin:8px 0; font-size:14px; color:var(--green); }
+  .doccard { display:flex; gap:12px; align-items:center; justify-content:space-between; flex-wrap:wrap; background:var(--light); border-radius:12px; padding:16px; margin:10px 0; }
+  .doccard b { font-size:16px; }
+  .stat { display:inline-block; background:var(--light); border-radius:8px; padding:6px 12px; margin:4px 6px 4px 0; font-size:13px; font-weight:600; }
+  .page { display:none; }
+  .page.visible { display:block; }
+  .konsulent { background:#FFF2CC; border-radius:10px; padding:10px 14px; font-size:13px; margin:10px 0; color:#7a5c00; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Hvidvask-setup · konsulentapp til kundemødet</h1>
+  <div class="steps" id="steps"></div>
+</header>
+<main>
+
+<!-- SIDE 0: START -->
+<section class="page" id="p0">
+  <h2>Velkommen</h2>
+  <p class="hint">Appen fører dig gennem kundemødet i fire trin og samler svarene til tre færdige dokumenter: risikovurdering (§ 7), hvidvaskpolitik og forretningsgange (§ 8). Strukturen følger hvidvask-pakkens dokument 1, 2 og 3.</p>
+  <div class="card">
+    <b>Sådan virker den</b>
+    <ol style="font-size:14px; line-height:1.6; margin:8px 0 0; padding-left:20px;">
+      <li>Udfyld de fire sider sammen med kunden – rækkefølgen er den samme som på workshoppen.</li>
+      <li>Alt gemmes automatisk på denne iPad, mens du skriver (og du kan gemme/indlæse en kladdefil pr. kunde).</li>
+      <li>På opsamlingssiden henter du de tre dokumenter som Word-filer – eller åbner dem til print/PDF.</li>
+    </ol>
+  </div>
+  <div class="konsulent">Husk inden mødet: nyeste nationale risikovurdering (hvidvask.dk), PET's trusselsvurdering og NRV-udtrækket fra pakken. Tjek at kunden er oprettet i goAML.</div>
+  <div class="row">
+    <div><button class="btn-s small" onclick="saveDraft()">Gem kladde som fil</button></div>
+    <div><input type="file" id="loadfile" accept=".json" style="display:none" onchange="loadDraft(event)"><button class="btn-s small" onclick="document.getElementById('loadfile').click()">Indlæs kladde</button></div>
+    <div><button class="btn-s small" onclick="if(confirm('Slet alle indtastede data?')){localStorage.removeItem(LS);location.reload();}">Nulstil alt</button></div>
+  </div>
+</section>
+
+<!-- SIDE 1: KUNDE -->
+<section class="page" id="p1">
+  <h2>1 · Kundeoplysninger</h2>
+  <p class="hint">Grundoplysninger om ejendomsmæglervirksomheden. Bruges i alle tre dokumenter.</p>
+  <div class="card">
+    <div class="row">
+      <div><label>Virksomhedens navn *</label><input type="text" data-k="navn"></div>
+      <div><label>CVR-nr. *</label><input type="text" data-k="cvr"></div>
+    </div>
+    <div class="row">
+      <div><label>Adresse</label><input type="text" data-k="adresse"></div>
+      <div><label>Antal ansatte (med ansættelseskontrakt) *</label><input type="number" data-k="ansatte" min="1"></div>
+    </div>
+    <div class="row">
+      <div><label>Hvidvaskansvarlig (navn, titel) *</label><input type="text" data-k="ansvarlig"></div>
+      <div><label>Stedfortræder ved fravær</label><input type="text" data-k="stedfortraeder"></div>
+    </div>
+    <div class="row">
+      <div><label>Godkendes af (ledelse/indehaver) *</label><input type="text" data-k="godkender"></div>
+      <div><label>Dato for mødet *</label><input type="date" data-k="dato"></div>
+    </div>
+    <div class="row">
+      <div><label>Konsulent</label><input type="text" data-k="konsulent" placeholder="Thomas ..."></div>
+      <div><label>Version</label><input type="text" data-k="version" placeholder="1.0"></div>
+    </div>
+  </div>
+  <h3>Ydelser (sæt kryds ved dem, virksomheden udbyder)</h3>
+  <div class="card" id="ydelser"></div>
+  <div class="card">
+    <label>Ca. antal sager pr. år (samlet og gerne pr. ydelse)</label><textarea data-k="sagstal" placeholder="Fx: ca. 110 sager/år: 85 ejerboliger, 15 fritidshuse, 8 dødsboer, 2 vurderinger"></textarea>
+    <label>Kundetyper og ca. fordeling</label><textarea data-k="kundetyper" placeholder="Fx: 80 % private sælgere af egen bolig, 12 % fritidshussælgere, 7 % dødsboer, 1-2 selskaber/år"></textarea>
+    <label>Leveringskanaler (hvordan mødes kunderne?)</label><textarea data-k="kanaler" placeholder="Fx: altid fysisk møde; digital underskrift med MitID; 2-3 sælgere bosat i udlandet pr. år"></textarea>
+    <label>Geografi (virkeområde og kundernes geografi)</label><textarea data-k="geografi" placeholder="Fx: Roskilde og omegn; enkelte kunder i EU/EØS, sjældent udenfor"></textarea>
+    <label>IT-system/mappe til hvidvaskmateriale *</label><input type="text" data-k="system" placeholder="Fx: MæglerSys, fanen 'Hvidvask'">
+  </div>
+</section>
+
+<!-- SIDE 2: RISIKOVURDERING -->
+<section class="page" id="p2">
+  <h2>2 · Risikovurdering (§ 7)</h2>
+  <p class="hint">Gennemgå hver risikofaktor med kunden. Score = sandsynlighed × konsekvens (1-3 × 1-3). Niveau: 1-2 lav, 3-4 mellem, 6-9 høj. Skriv en KONKRET begrundelse – det er den, tilsynet læser.</p>
+  <div class="card">
+    <label>Inddragede kilder (årstal/version)</label>
+    <input type="text" data-k="kilder" placeholder="Fx: NRV hvidvask 2022; NRV terrorfinansiering 2024; EU's supranationale risikovurdering 2022">
+  </div>
+  <div id="faktorer"></div>
+  <h3>Samlet konklusion</h3>
+  <div class="card">
+    <div id="optaelling" class="hint" style="margin-bottom:8px"></div>
+    <div class="row">
+      <div><label>Samlet risikoniveau – hvidvask *</label><select data-k="nivHvid"><option value=""></option><option>Lav</option><option>Mellem</option><option>Høj</option></select></div>
+      <div><label>Samlet risikoniveau – terrorfinansiering *</label><select data-k="nivTF"><option value=""></option><option>Lav</option><option>Mellem</option><option>Høj</option></select></div>
+    </div>
+    <label>Væsentligste risikoområder (ét pr. linje) – politikkens afsnit 3.3 bygger på disse *</label>
+    <textarea data-k="omraader" style="min-height:90px" placeholder="Fx:&#10;Handler med usædvanlig prissætning eller finansiering&#10;Investorer med hurtige videresalg&#10;Kunder/midler uden for EU/EØS og komplekse ejerstrukturer"></textarea>
+    <button class="btn-s small" onclick="foreslaaOmraader()">Foreslå ud fra faktorer med høj score</button>
+  </div>
+</section>
+
+<!-- SIDE 3: POLITIK -->
+<section class="page" id="p3">
+  <h2>3 · Hvidvaskpolitik (§ 8)</h2>
+  <p class="hint">Trin 1-3 fra Erhvervsstyrelsens guide: risikovillighed, risikoområder og risikostyring.</p>
+  <h3>Risici, virksomheden IKKE tillader (fravalg)</h3>
+  <div class="card" id="fravalg"></div>
+  <div class="card"><label>Yderligere fravalg (valgfrit)</label><textarea data-k="fravalgEkstra"></textarea></div>
+  <h3>Risikovillighed</h3>
+  <div class="card"><label>Beskriv, hvor høj risiko virksomheden er villig til at påtage sig *</label>
+  <textarea data-k="villighed" style="min-height:80px" placeholder="Fx: Lav til moderat. Kundeforhold med øget risiko accepteres kun efter skærpede procedurer og skriftlig godkendelse fra den hvidvaskansvarlige."></textarea></div>
+  <h3>Risikoområder</h3>
+  <div class="card">
+    <label>Områder med begrænset risiko</label><textarea data-k="omrBegr" placeholder="Fx: private sælgere af egen helårsbolig, dansk finansiering, fysisk møde"></textarea>
+    <label>Områder med normal risiko</label><textarea data-k="omrNorm" placeholder="Fx: dødsboer med entydig skifteretsattest, selskaber med enkel dansk ejerstruktur"></textarea>
+    <label>Områder med øget risiko (hentes fra risikovurderingens konklusion)</label><textarea data-k="omrOeget"></textarea>
+    <button class="btn-s small" onclick="hentOmraader()">Hent fra risikovurderingen</button>
+  </div>
+  <h3>Risikostyring</h3>
+  <div class="card">
+    <label>Hvordan opdages nye risici? (nyhedskilder m.v.)</label><textarea data-k="nyrisiko" placeholder="Fx: nyhedsbrev fra Erhvervsstyrelsens hvidvasktilsyn og DE; nye NRV'er gennemgås ved udgivelse"></textarea>
+    <label>Hvornår opdateres materialet årligt (måned)? *</label><input type="text" data-k="opdMaaned" placeholder="Fx: maj">
+  </div>
+</section>
+
+<!-- SIDE 4: FORRETNINGSGANGE -->
+<section class="page" id="p4">
+  <h2>4 · Forretningsgange (§ 8)</h2>
+  <p class="hint">Her lukkes alle praktiske felter: hvem gør hvad, hvordan og hvornår. Kundebegrebet sættes automatisk ud fra ydelserne på side 1.</p>
+  <div class="card">
+    <label>Kontrol af identitet ved fysisk møde</label><input type="text" data-k="kontrolFysisk" placeholder="Fx: original legitimation forevises; kopi gemmes i systemet" value="">
+    <label>Procedure for distancekunder (intet fysisk møde)</label><textarea data-k="distance" placeholder="Fx: MitID-validering; ellers paskopi bekræftet ved videomøde. Uden for EU/EØS altid øget risiko."></textarea>
+    <label>KYC gentages med interval: normal risiko / øget risiko *</label><input type="text" data-k="kycInterval" placeholder="Fx: hvert 2. år / hvert år">
+  </div>
+  <div class="card">
+    <label>Er virksomheden oprettet i goAML? *</label>
+    <select data-k="goaml"><option value=""></option><option>Ja</option><option>Nej – oprettelse igangsat på mødet</option></select>
+    <label>Hvor opbevares goAML-adgangen, og hvem har den?</label><input type="text" data-k="goamlAdgang" placeholder="Fx: password-manager; den hvidvaskansvarlige + stedfortræder">
+  </div>
+  <div class="card">
+    <label>Sletteansvarlig og interval *</label><input type="text" data-k="slet" placeholder="Fx: Lise – hvert kvartal (jan, apr, jul, okt)">
+    <label>Undervisning: måned og frekvens *</label><input type="text" data-k="undervisning" placeholder="Fx: hvert år i januar + ved ændringer og nyansættelser">
+    <label>Straffeattest-praksis</label><input type="text" data-k="straffeattest" placeholder="Fx: indhentes før ansættelse; pligt til at oplyse nye domme står i kontrakten">
+  </div>
+  <div class="card">
+    <label>Intern kontrol: kontrollant, interval og antal stikprøver *</label><input type="text" data-k="kontrol" placeholder="Fx: indehaver – hvert kvartal – 2 sager, heraf 1 med øget risiko">
+    <label>Uafhængighed (hvem kontrollerer hvem?)</label><input type="text" data-k="uafh" placeholder="Fx: indehaver kontrollerer medarbejdere; egne sager kontrolleres af souschef">
+    <label>Kontrol af kontrollerne (hvem og hvornår?)</label><input type="text" data-k="kontrolKontrol" placeholder="Fx: ekstern konsulent, årligt i maj">
+  </div>
+</section>
+
+<!-- SIDE 5: OPSAMLING -->
+<section class="page" id="p5">
+  <h2>5 · Opsamling og dokumenter</h2>
+  <p class="hint">Tjek for mangler, og hent de tre dokumenter. Word-filerne åbnes i Word/Pages, hvor de kan finpudses og gemmes som PDF (Filer → Eksportér/Del → PDF).</p>
+  <div id="tjek"></div>
+  <div id="resume"></div>
+  <div class="doccard"><div><b>Risikovurdering (§ 7)</b><div class="hint" style="margin:2px 0 0">Dokument 1 – forretningsmodel, faktorer, scoring og konklusion</div></div>
+    <div><button class="btn-p small" onclick="hentDoc('rv','word')">Hent Word</button> <button class="btn-s small" onclick="hentDoc('rv','print')">Print/PDF</button></div></div>
+  <div class="doccard"><div><b>Hvidvaskpolitik</b><div class="hint" style="margin:2px 0 0">Dokument 2 – fravalg, risikovillighed, risikoområder, risikostyring</div></div>
+    <div><button class="btn-p small" onclick="hentDoc('pol','word')">Hent Word</button> <button class="btn-s small" onclick="hentDoc('pol','print')">Print/PDF</button></div></div>
+  <div class="doccard"><div><b>Forretningsgange</b><div class="hint" style="margin:2px 0 0">Dokument 3 – alle seks områder + intern kontrol</div></div>
+    <div><button class="btn-p small" onclick="hentDoc('fg','word')">Hent Word</button> <button class="btn-s small" onclick="hentDoc('fg','print')">Print/PDF</button></div></div>
+  <div class="card">
+    <b>Kladde</b>
+    <p class="hint" style="margin:4px 0 8px">Gem en kladdefil pr. kunde (JSON). Den kan indlæses igen på side 0 – også på en anden enhed.</p>
+    <button class="btn-g small" onclick="saveDraft()">Gem kladde som fil</button>
+  </div>
+  <div class="konsulent">Husk efter mødet: ledelsens underskrift på alle tre dokumenter, registrér kunden i kundelisten (dokument 14), og notér tid i drejebogens timeregistrering.</div>
+</section>
+
+</main>
+<div class="nav">
+  <button class="btn-s" id="prev" onclick="go(-1)">Tilbage</button>
+  <button class="btn-p" id="next" onclick="go(1)">Næste</button>
+</div>
+
+<script>
+"use strict";
+var LS = "hvidvaskapp_v1";
+var state = {};
+var side = 0;
+var SIDER = ["Start","Kunde","Risiko","Politik","Forr.gange","Opsamling"];
+
+var YDELSER = [
+  ["salg","Salgsformidling af ejerboliger","SÆLGER er kunden"],
+  ["fritid","Salgsformidling af fritidshuse","SÆLGER er kunden"],
+  ["projekt","Projektsalg/nybyggeri","SÆLGER (udvikler) er kunden"],
+  ["erhverv","Formidling af erhvervsejendomme","SÆLGER er kunden – forhøjet risikoprofil"],
+  ["doedsbo","Dødsbosalg","BOET er kunden – alle, der disponerer, legitimeres"],
+  ["koeber","Køberrådgivning","KØBER er kunden"],
+  ["udlejning","Udlejningsformidling","UDLEJER er kunden"],
+  ["vurdering","Vurderinger uden formidlingsopdrag","REKVIRENTEN er kunden"]
+];
+
+var FAKTORER = [
+  ["Kunder – hvidvask","Private kunder med almindelige boligbehov (sælger egen bolig)"],
+  ["Kunder – hvidvask","Dødsboer og salg via fuldmagt"],
+  ["Kunder – hvidvask","Virksomhedskunder med enkel ejerstruktur"],
+  ["Kunder – hvidvask","Kunder med kompleks ejerstruktur, holding eller udenlandske selskaber"],
+  ["Kunder – hvidvask","Politisk eksponerede personer (PEP), nærtstående og nære samarbejdspartnere"],
+  ["Kunder – hvidvask","Kunder uden naturlig tilknytning til ejendommen eller området"],
+  ["Kunder – hvidvask","Kunder dømt for økonomisk kriminalitet / negativ presseomtale"],
+  ["Kunder – hvidvask","Investorer med hyppige køb/salg (hurtige videresalg)"],
+  ["Ydelser – hvidvask","Salgsformidling af ejerboliger til private"],
+  ["Ydelser – hvidvask","Formidling af erhvervs- og investeringsejendomme"],
+  ["Ydelser – hvidvask","Projektsalg/nybyggeri"],
+  ["Ydelser – hvidvask","Køberrådgivning"],
+  ["Ydelser – hvidvask","Udlejningsformidling"],
+  ["Ydelser – hvidvask","Vurderinger uden formidlingsopdrag"],
+  ["Ydelser – hvidvask","Handler med usædvanlig prissætning (afvigelse fra markedspris)"],
+  ["Ydelser – hvidvask","Handler med usædvanlig finansiering (kontant, tredjemand, udland)"],
+  ["Leveringskanaler – hvidvask","Fysisk møde med kunden"],
+  ["Leveringskanaler – hvidvask","Distancekunder – intet fysisk møde"],
+  ["Leveringskanaler – hvidvask","Etablering via tredjepart (advokat, bank, anden mægler)"],
+  ["Leveringskanaler – hvidvask","Digital selvbetjening / elektronisk underskrift (MitID)"],
+  ["Geografi – hvidvask","Kunder bosat i Danmark med dansk finansiering"],
+  ["Geografi – hvidvask","Kunder bosat i EU/EØS"],
+  ["Geografi – hvidvask","Kunder eller midler fra lande uden for EU/EØS"],
+  ["Geografi – hvidvask","Kunder/midler fra højrisikotredjelande (EU-liste) eller FATF-lister"],
+  ["Terrorfinansiering","Kunder/betalinger med tilknytning til konfliktzoner"],
+  ["Terrorfinansiering","Kunder på sanktionslister (EU/FN)"],
+  ["Terrorfinansiering","Køb/leje på vegne af tredjemand uden klar forklaring"],
+  ["Terrorfinansiering","Mindre, usædvanlige pengestrømme uden økonomisk logik"]
+];
+
+var FRAVALG = [
+  ["fk","Handler, hvor købesum eller udbetaling ønskes betalt helt eller delvist kontant"],
+  ["fi","Kundeforhold, hvor kundens eller de reelle ejeres identitet ikke kan kontrolleres"],
+  ["fs","Kundeforhold, hvor kunden eller en reel ejer optræder på EU's eller FN's sanktionslister"],
+  ["fh","Kunder eller midler fra højrisikotredjelande uden gennemført skærpet procedure og skriftlig godkendelse"]
+];
+
+var KRAV = [
+  ["navn","Virksomhedens navn (side 1)"],["cvr","CVR-nr. (side 1)"],["ansatte","Antal ansatte (side 1)"],
+  ["ansvarlig","Hvidvaskansvarlig (side 1)"],["godkender","Godkender (side 1)"],["dato","Dato (side 1)"],
+  ["system","IT-system/mappe (side 1)"],["nivHvid","Samlet niveau hvidvask (side 2)"],
+  ["nivTF","Samlet niveau terrorfinansiering (side 2)"],["omraader","Risikoområder (side 2)"],
+  ["villighed","Risikovillighed (side 3)"],["opdMaaned","Opdateringsmåned (side 3)"],
+  ["kycInterval","KYC-interval (side 4)"],["goaml","goAML-status (side 4)"],
+  ["slet","Sletteansvarlig (side 4)"],["undervisning","Undervisning (side 4)"],["kontrol","Intern kontrol (side 4)"]
+];
+
+function esc(t){ return String(t==null?"":t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+function nl2br(t){ return esc(t).replace(/\n/g,"<br>"); }
+function v(k){ return state[k]||""; }
+
+function niveau(i){
+  if (state["rel"+i]!=="Ja") return "";
+  var s=parseInt(state["sa"+i]||0), k=parseInt(state["ko"+i]||0);
+  if(!s||!k) return "";
+  var sc=s*k;
+  return sc<=2?"Lav":(sc<=4?"Mellem":"Høj");
+}
+function score(i){
+  if (state["rel"+i]!=="Ja") return "";
+  var s=parseInt(state["sa"+i]||0), k=parseInt(state["ko"+i]||0);
+  return (s&&k)?s*k:"";
+}
+
+/* ---------- render ---------- */
+function renderSteps(){
+  var h="";
+  for(var i=0;i<SIDER.length;i++){
+    h+='<div class="step'+(i===side?" active":(i<side?" done":""))+'" onclick="visSide('+i+')">'+SIDER[i]+'</div>';
+  }
+  document.getElementById("steps").innerHTML=h;
+}
+function renderYdelser(){
+  var h="";
+  YDELSER.forEach(function(y){
+    h+='<div class="check"><input type="checkbox" data-k="yd_'+y[0]+'" id="yd_'+y[0]+'"><label for="yd_'+y[0]+'" style="margin:0;font-weight:400"><b>'+y[1]+'</b> &nbsp;<span style="color:var(--grey)">('+y[2]+')</span></label></div>';
+  });
+  document.getElementById("ydelser").innerHTML=h;
+}
+function renderFravalg(){
+  var h="";
+  FRAVALG.forEach(function(f){
+    h+='<div class="check"><input type="checkbox" data-k="'+f[0]+'" id="'+f[0]+'"><label for="'+f[0]+'" style="margin:0;font-weight:400">'+f[1]+'</label></div>';
+  });
+  document.getElementById("fravalg").innerHTML=h;
+}
+function renderFaktorer(){
+  var h="", kat="";
+  FAKTORER.forEach(function(f,i){
+    if(f[0]!==kat){ kat=f[0]; h+='<div class="kat">'+kat+'</div>'; }
+    h+='<div class="factor"><div class="ftop">'
+      +'<div class="ftext">'+f[1]+'</div>'
+      +'<select data-k="rel'+i+'" onchange="opdater()"><option value="">Relevant?</option><option>Ja</option><option>Nej</option></select>'
+      +'<select data-k="sa'+i+'" onchange="opdater()"><option value="">Sands.</option><option>1</option><option>2</option><option>3</option></select>'
+      +'<select data-k="ko'+i+'" onchange="opdater()"><option value="">Kons.</option><option>1</option><option>2</option><option>3</option></select>'
+      +'<span class="badge" id="niv'+i+'">–</span></div>'
+      +'<textarea data-k="be'+i+'" placeholder="Begrundelse og foranstaltninger – konkret for virksomheden (ved Nej: kort hvorfor ikke relevant)"></textarea></div>';
+  });
+  document.getElementById("faktorer").innerHTML=h;
+}
+function opdater(){
+  // gem felter -> state
+  document.querySelectorAll("[data-k]").forEach(function(el){
+    var k=el.getAttribute("data-k");
+    if(el.type==="checkbox") state[k]=el.checked?"x":"";
+    else state[k]=el.value;
+  });
+  // badges
+  FAKTORER.forEach(function(_,i){
+    var b=document.getElementById("niv"+i);
+    if(!b) return;
+    var n=niveau(i);
+    b.textContent = state["rel"+i]==="Nej" ? "Ikke rel." : (n||"–");
+    b.className="badge"+(n?(" "+(n==="Høj"?"hoj":n.toLowerCase())):"");
+  });
+  // optælling
+  var c={Lav:0,Mellem:0,"Høj":0}, mangler=0;
+  FAKTORER.forEach(function(_,i){
+    var n=niveau(i);
+    if(n)c[n]++;
+    else if(state["rel"+i]!=="Nej") mangler++;
+  });
+  var o=document.getElementById("optaelling");
+  if(o) o.innerHTML='<span class="stat">Lav: '+c.Lav+'</span><span class="stat">Mellem: '+c.Mellem+'</span><span class="stat">Høj: '+c["Høj"]+'</span><span class="stat">Mangler vurdering: '+mangler+'</span>';
+  localStorage.setItem(LS, JSON.stringify(state));
+}
+function fyldFelter(){
+  document.querySelectorAll("[data-k]").forEach(function(el){
+    var k=el.getAttribute("data-k");
+    if(el.type==="checkbox") el.checked = state[k]==="x";
+    else el.value = state[k]||"";
+  });
+  opdater();
+}
+function foreslaaOmraader(){
+  var hoeje=[];
+  FAKTORER.forEach(function(f,i){ if(niveau(i)==="Høj") hoeje.push(f[1]); });
+  if(!hoeje.length){ alert("Ingen faktorer har niveau 'Høj' endnu."); return; }
+  var el=document.querySelector('[data-k="omraader"]');
+  el.value = hoeje.join("\n");
+  opdater();
+}
+function hentOmraader(){
+  var el=document.querySelector('[data-k="omrOeget"]');
+  el.value = v("omraader");
+  opdater();
+}
+function renderTjek(){
+  var h="", mgl=[];
+  KRAV.forEach(function(k){ if(!v(k[0])) mgl.push(k[1]); });
+  var uvurd=0;
+  FAKTORER.forEach(function(_,i){ if(state["rel"+i]!=="Nej" && !niveau(i)) uvurd++; });
+  if(uvurd) mgl.push(uvurd+" risikofaktor(er) mangler scoring (side 2)");
+  if(mgl.length){ h='<div class="missing"><b>Mangler:</b><br>'+mgl.map(esc).join("<br>")+'</div>'; }
+  else { h='<div class="ok"><b>Alle obligatoriske felter er udfyldt.</b></div>'; }
+  document.getElementById("tjek").innerHTML=h;
+  var c={Lav:0,Mellem:0,"Høj":0};
+  FAKTORER.forEach(function(_,i){ var n=niveau(i); if(n)c[n]++; });
+  document.getElementById("resume").innerHTML =
+    '<div class="card"><b>'+esc(v("navn")||"(virksomhed)")+'</b> · CVR '+esc(v("cvr")||"–")
+    +'<br><span class="stat">Hvidvask: '+esc(v("nivHvid")||"–")+'</span><span class="stat">Terror: '+esc(v("nivTF")||"–")+'</span>'
+    +'<span class="stat">Faktorer – Lav: '+c.Lav+' · Mellem: '+c.Mellem+' · Høj: '+c["Høj"]+'</span></div>';
+}
+function visSide(n){
+  side=Math.max(0,Math.min(5,n));
+  document.querySelectorAll(".page").forEach(function(p,i){ p.classList.toggle("visible", i===side); });
+  renderSteps();
+  document.getElementById("prev").style.visibility = side===0?"hidden":"visible";
+  document.getElementById("next").textContent = side===5?"Til start":"Næste";
+  if(side===5) renderTjek();
+  window.scrollTo(0,0);
+}
+function go(d){ visSide(side===5&&d===1?0:side+d); }
+
+/* ---------- kladde ---------- */
+function saveDraft(){
+  opdater();
+  var blob=new Blob([JSON.stringify(state,null,1)],{type:"application/json"});
+  dl(blob,(v("navn")||"kladde").replace(/[^\wæøåÆØÅ -]/g,"")+" - hvidvask-kladde.json");
+}
+function loadDraft(ev){
+  var f=ev.target.files[0]; if(!f) return;
+  var r=new FileReader();
+  r.onload=function(){ try{ state=JSON.parse(r.result); fyldFelter(); alert("Kladde indlæst."); }catch(e){ alert("Kunne ikke læse filen."); } };
+  r.readAsText(f);
+}
+function dl(blob,navn){
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(blob); a.download=navn;
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },2000);
+}
+
+/* ---------- dokumentgenerering ---------- */
+var DOCCSS = "body{font-family:Arial,sans-serif;font-size:11pt;color:#1F3B57;margin:2cm}h1{font-size:19pt;margin:0 0 2pt}h2{font-size:14pt;margin:16pt 0 4pt;color:#1F3B57}h3{font-size:12pt;margin:12pt 0 3pt}p{margin:4pt 0}.sub{font-size:12pt;color:#444;margin:0 0 12pt}table{border-collapse:collapse;width:100%;margin:6pt 0}td,th{border:1pt solid #CCCCCC;padding:5pt 7pt;font-size:10pt;vertical-align:top;text-align:left}th{background:#1F3B57;color:#fff}ul{margin:4pt 0;padding-left:18pt}li{margin:2pt 0}.meta{font-size:9pt;color:#777}";
+
+function infoTabel(){
+  return "<table><tr><td style='width:40%'><b>Virksomhed</b></td><td>"+esc(v("navn"))+"</td></tr>"
+    +"<tr><td><b>CVR-nr.</b></td><td>"+esc(v("cvr"))+"</td></tr>"
+    +"<tr><td><b>Adresse</b></td><td>"+esc(v("adresse"))+"</td></tr>"
+    +"<tr><td><b>Udarbejdet af</b></td><td>"+esc(v("ansvarlig"))+(v("konsulent")?" med bistand fra "+esc(v("konsulent")):"")+"</td></tr>"
+    +"<tr><td><b>Godkendt af</b></td><td>"+esc(v("godkender"))+"</td></tr>"
+    +"<tr><td><b>Dato</b></td><td>"+esc(v("dato"))+"</td></tr>"
+    +"<tr><td><b>Version</b></td><td>"+esc(v("version")||"1.0")+"</td></tr></table>";
+}
+function ydelsesListe(){
+  var ud=[];
+  YDELSER.forEach(function(y){ if(v("yd_"+y[0])==="x") ud.push("<li><b>"+y[1]+":</b> "+y[2]+"</li>"); });
+  return ud.length?"<ul>"+ud.join("")+"</ul>":"<p>(ingen ydelser markeret)</p>";
+}
+function docRV(){
+  var h="<h1>Risikovurdering efter hvidvasklovens § 7</h1><p class='sub'>"+esc(v("navn"))+" – ejendomsmæglervirksomhed</p>"+infoTabel();
+  h+="<h2>1. Indledning og metode</h2><p>Denne risikovurdering er udarbejdet efter hvidvasklovens § 7 (LBK nr. 1463 af 18/11/2025). Risikofaktorerne kunder, ydelser, leveringskanaler og geografi er vurderet for hvidvask og terrorfinansiering hver for sig. Skala: sandsynlighed × konsekvens (1-3 × 1-3); 1-2 = lav, 3-4 = mellem, 6-9 = høj.</p>";
+  h+="<p><b>Inddragede kilder:</b> "+esc(v("kilder")||"(udfyld)")+"</p>";
+  h+="<h2>2. Trin 1: Virksomhedens forretningsmodel</h2>";
+  h+="<h3>2.1 Ydelser og kundebegreb</h3>"+ydelsesListe()+"<p>"+nl2br(v("sagstal"))+"</p>";
+  h+="<h3>2.2 Kundetyper</h3><p>"+nl2br(v("kundetyper"))+"</p>";
+  h+="<h3>2.3 Leveringskanaler</h3><p>"+nl2br(v("kanaler"))+"</p>";
+  h+="<h3>2.4 Lande og geografiske områder</h3><p>"+nl2br(v("geografi"))+"</p>";
+  h+="<h3>2.5 Organisation</h3><p>"+esc(v("ansatte"))+" ansatte. Hvidvaskansvarlig: "+esc(v("ansvarlig"))+". Hvidvaskmateriale opbevares i: "+esc(v("system"))+".</p>";
+  h+="<h2>3. Trin 2 og 3: Risikofaktorer og vurdering</h2>";
+  var kat="";
+  FAKTORER.forEach(function(f,i){
+    if(f[0]!==kat){
+      if(kat) h+="</table>";
+      kat=f[0];
+      h+="<h3>"+esc(kat)+"</h3><table><tr><th style='width:34%'>Risikofaktor</th><th>Rel.</th><th>S</th><th>K</th><th>Score</th><th>Niveau</th><th style='width:36%'>Begrundelse og foranstaltninger</th></tr>";
+    }
+    h+="<tr><td>"+esc(f[1])+"</td><td>"+esc(v("rel"+i)||"–")+"</td><td>"+esc(v("sa"+i))+"</td><td>"+esc(v("ko"+i))+"</td><td>"+score(i)+"</td><td>"+niveau(i)+"</td><td>"+nl2br(v("be"+i))+"</td></tr>";
+  });
+  h+="</table>";
+  h+="<h2>4. Samlet konklusion</h2><p><b>Samlet risikoniveau – hvidvask: "+esc(v("nivHvid"))+". Samlet risikoniveau – terrorfinansiering: "+esc(v("nivTF"))+".</b></p>";
+  h+="<p>De væsentligste risikoområder, som virksomhedens politikker, forretningsgange og kontroller (§ 8) skal håndtere:</p><ul>";
+  v("omraader").split("\n").filter(function(x){return x.trim();}).forEach(function(o){ h+="<li>"+esc(o)+"</li>"; });
+  h+="</ul><h2>5. Opdatering</h2><p>Risikovurderingen opdateres mindst én gang årligt ("+esc(v("opdMaaned")||"måned ikke fastlagt")+") samt ved væsentlige ændringer. Ansvarlig: "+esc(v("ansvarlig"))+".</p>";
+  return h;
+}
+function docPol(){
+  var h="<h1>Hvidvaskpolitik</h1><p class='sub'>"+esc(v("navn"))+" – ejendomsmæglervirksomhed</p>"+infoTabel();
+  h+="<h2>1. Formål og forankring</h2><p>Denne politik fastlægger, hvordan "+esc(v("navn"))+" forebygger at blive misbrugt til hvidvask og finansiering af terrorisme, jf. hvidvasklovens § 8. Politikken bygger på virksomhedens risikovurdering efter § 7 (version "+esc(v("version")||"1.0")+" af "+esc(v("dato"))+") og er godkendt af "+esc(v("godkender"))+".</p>";
+  h+="<p><b>Ansvarlig for hvidvaskområdet: "+esc(v("ansvarlig"))+".</b>"+(v("stedfortraeder")?" Stedfortræder: "+esc(v("stedfortraeder"))+".":"")+"</p>";
+  h+="<h2>2. Trin 1: Risikovillighed</h2><h3>2.1 Risici, virksomheden ikke tillader</h3><ul>";
+  FRAVALG.forEach(function(f){ if(v(f[0])==="x") h+="<li>"+esc(f[1])+".</li>"; });
+  v("fravalgEkstra").split("\n").filter(function(x){return x.trim();}).forEach(function(o){ h+="<li>"+esc(o)+"</li>"; });
+  h+="</ul><h3>2.2 Risikovillighed</h3><p>"+nl2br(v("villighed"))+"</p>";
+  h+="<h2>3. Trin 2: Risikoområder og krav til forretningsgange</h2>";
+  h+="<h3>3.1 Begrænset risiko</h3><p>"+nl2br(v("omrBegr"))+"</p>";
+  h+="<h3>3.2 Normal risiko</h3><p>"+nl2br(v("omrNorm"))+"</p>";
+  h+="<h3>3.3 Øget risiko</h3><p>Følgende områder håndteres med skærpede kundekendskabsprocedurer og kræver den hvidvaskansvarliges godkendelse:</p><ul>";
+  v("omrOeget").split("\n").filter(function(x){return x.trim();}).forEach(function(o){ h+="<li>"+esc(o)+"</li>"; });
+  h+="</ul><h2>4. Trin 3: Risikostyring</h2><ul>";
+  h+="<li>Den hvidvaskansvarlige ("+esc(v("ansvarlig"))+") overvåger ændringer i risikobilledet: "+esc(v("nyrisiko")||"nyhedskilder fastlægges")+".</li>";
+  h+="<li>Medarbejdere rapporterer ændringer i kundetyper, ydelser, leveringskanaler eller geografi til den hvidvaskansvarlige.</li>";
+  h+="<li>Risikovurderingen opdateres mindst én gang årligt ("+esc(v("opdMaaned"))+"); politik, forretningsgange og kontroller opdateres i forlængelse heraf.</li>";
+  h+="<li>Nye risici vurderes op imod afsnit 2; beslutninger træffes af "+esc(v("godkender"))+" og dokumenteres.</li>";
+  h+="<li>Overtrædelser af politikken rapporteres til den hvidvaskansvarlige.</li></ul>";
+  var ans=parseInt(v("ansatte")||0);
+  h+="<h2>5. Whistleblowerordning</h2><p>"+(ans>5
+    ?"Virksomheden har "+ans+" ansatte og er omfattet af kravet om whistleblowerordning i hvidvasklovens § 35. Ordningen er beskrevet i et særskilt dokument."
+    :"Virksomheden har "+esc(v("ansatte"))+" ansatte og er derfor ikke omfattet af kravet om whistleblowerordning i hvidvasklovens § 35 (grænsen er flere end 5 ansatte). Antallet af ansatte vurderes løbende, og ordningen etableres, hvis grænsen overskrides.")+"</p>";
+  h+="<h2>6. Opdatering</h2><p>Politikken gennemgås mindst én gang årligt ("+esc(v("opdMaaned"))+"). Ansvarlig: "+esc(v("ansvarlig"))+".</p>";
+  return h;
+}
+function docFG(){
+  var h="<h1>Forretningsgange for forebyggelse af hvidvask og terrorfinansiering</h1><p class='sub'>"+esc(v("navn"))+" – ejendomsmæglervirksomhed</p>"+infoTabel();
+  h+="<h2>1. Risikostyring</h2><ul><li>Ansvarlig: "+esc(v("ansvarlig"))+". Stedfortræder: "+esc(v("stedfortraeder")||"ikke udpeget")+".</li>";
+  h+="<li>Nye risici opdages via: "+esc(v("nyrisiko")||"(fastlægges)")+".</li>";
+  h+="<li>Årlig hovedopdatering i "+esc(v("opdMaaned"))+" af risikovurdering, politik, forretningsgange og kontroller.</li></ul>";
+  h+="<h2>2. Kundekendskabsprocedurer</h2><h3>2.1 Hvem er kunden?</h3>"+ydelsesListe();
+  h+="<p>Modparten er ikke kunde, men usædvanlige forhold hos modparten kan udløse undersøgelses- og underretningspligt.</p>";
+  h+="<h3>2.2 Hvornår?</h3><ul><li>Ved etablering (FØR formidlings-/rådgivningsaftalen underskrives), ved ændrede omstændigheder, ved mistanke og ved tvivl om oplysninger.</li><li>KYC gentages med interval: "+esc(v("kycInterval"))+".</li></ul>";
+  h+="<h3>2.3 Identitet og kontrol</h3><ul><li>Privatkunder: navn + CPR; kontrol ved "+esc(v("kontrolFysisk")||"original legitimation (pas/kørekort/sundhedskort), kopi gemmes")+".</li>";
+  h+="<li>Distancekunder: "+nl2br(v("distance")||"(procedure fastlægges)")+"</li>";
+  h+="<li>Virksomhedskunder: navn + CVR, CVR-udskrift gemmes; reelle ejere klarlægges og kontrolleres mod CVR og ejerbog; navn + CPR på reelle ejere kontrolleres mod pas/kørekort.</li>";
+  h+="<li>Dokumentation: KYC-skema (dokument 4/5) gemmes i "+esc(v("system"))+"; kunden registreres i kundelisten (dokument 14).</li></ul>";
+  h+="<h3>2.4 PEP og skærpede procedurer</h3><ul><li>Alle kunder og reelle ejere spørges og tjekkes mod Finanstilsynets PEP-liste.</li>";
+  h+="<li>Ved øget risiko (politikkens afsnit 3.3, PEP, distancekunder m.v.): tjekliste for skærpet kundekendskab (dokument 6), dokumentation for midlernes oprindelse, sanktionstjek og skriftlig godkendelse fra "+esc(v("ansvarlig"))+" FØR etablering.</li></ul>";
+  h+="<h2>3. Undersøgelses- og noteringspligt</h2><ul><li>Udløses ved usædvanlige forhold (rødflagslisten, dokument 7). Medarbejderen kontakter straks "+esc(v("ansvarlig"))+" – kunden konfronteres ikke.</li>";
+  h+="<li>Undersøgelse og konklusion noteres i notatskemaet (dokument 8) – også når mistanken afkræftes. Gemmes i "+esc(v("system"))+" i 5 år.</li></ul>";
+  h+="<h2>4. Underretningspligt</h2><ul><li>Ved mistanke, der ikke kan afkræftes: omgående underretning til Hvidvasksekretariatet via goAML. Status: "+esc(v("goaml"))+".</li>";
+  h+="<li>goAML-adgang: "+esc(v("goamlAdgang")||"(fastlægges)")+". Underretning foretages af "+esc(v("ansvarlig"))+" (stedfortræder: "+esc(v("stedfortraeder")||"–")+").</li>";
+  h+="<li>Absolut tavshedspligt over for kunden. Kvittering og referencenr. gemmes på sagen.</li></ul>";
+  h+="<h2>5. Opbevaring og sletning</h2><ul><li>Alt hvidvaskmateriale gemmes i "+esc(v("system"))+" og opbevares i 5 år efter kundeforholdets ophør.</li>";
+  h+="<li>Sletning af personoplysninger senest 1 måned efter 5-årsfristen: "+esc(v("slet"))+". Udført sletning noteres i sletteloggen (dokument 10).</li></ul>";
+  h+="<h2>6. Screening og uddannelse</h2><ul><li>Straffeattest: "+esc(v("straffeattest")||"indhentes før ansættelse")+".</li>";
+  h+="<li>Undervisning: "+esc(v("undervisning"))+". Dokumenteres i undervisningsloggen (dokument 11).</li></ul>";
+  h+="<h2>7. Intern kontrol</h2><ul><li>"+esc(v("kontrol"))+".</li><li>Uafhængighed: "+esc(v("uafh")||"(fastlægges)")+".</li>";
+  h+="<li>Kontrol af kontrollerne: "+esc(v("kontrolKontrol")||"(fastlægges)")+".</li><li>Udførte kontroller dokumenteres i kontrolskemaet (dokument 13).</li></ul>";
+  h+="<h2>8. Opdatering</h2><p>Forretningsgangene opdateres ved ændringer og mindst én gang årligt ("+esc(v("opdMaaned"))+"). Ansvarlig: "+esc(v("ansvarlig"))+".</p>";
+  return h;
+}
+function hentDoc(type, form){
+  opdater();
+  var titel = type==="rv"?"Risikovurdering":(type==="pol"?"Hvidvaskpolitik":"Forretningsgange");
+  var indhold = type==="rv"?docRV():(type==="pol"?docPol():docFG());
+  var html = "<!DOCTYPE html><html lang='da'><head><meta charset='UTF-8'><title>"+titel+" - "+esc(v("navn"))
+    +"</title><style>"+DOCCSS+"</style></head><body>"+indhold
+    +"<p class='meta'>Genereret "+new Date().toLocaleDateString("da-DK")+" med hvidvask-pakkens konsulentapp. Gennemgås og godkendes af ledelsen inden brug.</p></body></html>";
+  if(form==="word"){
+    var blob=new Blob(["﻿"+html],{type:"application/msword"});
+    dl(blob, titel+" - "+(v("navn")||"kunde")+".doc");
+  } else {
+    var w=window.open("","_blank");
+    if(!w){ alert("Tillad pop op-vinduer for at bruge print."); return; }
+    w.document.write(html);
+    w.document.close();
+    setTimeout(function(){ w.print(); },400);
+  }
+}
+
+/* ---------- init ---------- */
+(function(){
+  try{ state=JSON.parse(localStorage.getItem(LS))||{}; }catch(e){ state={}; }
+  renderYdelser(); renderFravalg(); renderFaktorer();
+  fyldFelter();
+  document.body.addEventListener("input", opdater);
+  document.body.addEventListener("change", opdater);
+  visSide(0);
+})();
+</script>
+</body>
+</html>
